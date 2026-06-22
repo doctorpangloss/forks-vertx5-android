@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>io.vertx</groupId>
+  <artifactId>vertx-core-logging</artifactId>
+  <versioning>
+    <release>5.1.3-android</release>
+    <versions>
+      <version>5.1.3-android</version>
+    </versions>
+    <lastUpdated>20260622025909</lastUpdated>
+  </versioning>
+</metadata>
