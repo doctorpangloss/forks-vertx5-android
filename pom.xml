@@ -20,7 +20,7 @@
   </parent>
 
   <artifactId>vertx-core-aggregator</artifactId>
-  <version>5.1.3-SNAPSHOT</version>
+  <version>5.1.3-android</version>
   <packaging>pom</packaging>
 
   <name>Vert.x Core Aggregator</name>
@@ -45,6 +45,7 @@
   </scm>
 
   <properties>
+    <vertx.upstream.version>5.1.2</vertx.upstream.version>
     <junit.version>4.13.2</junit.version>
     <harmcrest.version>2.2</harmcrest.version>
     <assertj.version>3.27.7</assertj.version>
@@ -55,9 +56,14 @@
       <dependency>
         <groupId>io.vertx</groupId>
         <artifactId>vertx-dependencies</artifactId>
-        <version>${project.version}</version>
+        <version>${vertx.upstream.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.vertx</groupId>
+        <artifactId>vertx-core-logging</artifactId>
+        <version>${project.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

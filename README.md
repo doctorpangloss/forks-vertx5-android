@@ -9,6 +9,36 @@ Vert.x core contains fairly low-level functionality, including support for HTTP,
 
 For more information on Vert.x and where Vert.x core fits into the big picture please see the [website](http://vertx.io).
 
+## Android patched Vert.x 5 core
+
+This fork publishes `io.vertx:vertx-core:5.1.3-android`, a Vert.x 5 core build with the Android `MethodHandles` startup fix from the `android-5.1-fix` branch.
+
+Use the forked Maven repository and constrain `vertx-core` to the Android build. Normal `implementation` and `api` dependencies on Vert.x modules continue to work:
+
+```groovy
+repositories {
+  maven {
+    url = uri("https://doctorpangloss.github.io/forks-vertx5-android/maven")
+  }
+  mavenCentral()
+}
+
+dependencies {
+  implementation "io.vertx:vertx-web:5.1.2"
+
+  constraints {
+    implementation("io.vertx:vertx-core:5.1.3-android") {
+      because "Vert.x 5.1.2 crashes on Android during VertxImpl static initialization"
+    }
+    implementation("io.vertx:vertx-core-logging:5.1.3-android") {
+      because "Keep the forked Vert.x core modules aligned"
+    }
+  }
+}
+```
+
+For a library using `java-library`, use the same constraints under `api` instead of `implementation` when Vert.x is part of the published API surface.
+
 ## Building Vert.x artifacts
 
 ```
@@ -56,5 +86,4 @@ Vert.x has integrations tests that run a differently configured JVM (classpath, 
 ```
 
 Open _target/docs/vertx-core/java/index.html_ with your browser
-
 

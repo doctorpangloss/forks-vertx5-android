@@ -1,0 +1,57 @@
+name: Publish Android Maven repository
+
+on:
+  push:
+    branches:
+      - android-5.1-fix
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build Maven repository
+        run: |
+          mvn -B -DskipTests deploy \
+            -DaltDeploymentRepository=local::default::file:"$RUNNER_TEMP/maven-repo"
+
+      - name: Publish to gh-pages
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          rm -rf "$RUNNER_TEMP/pages"
+          git worktree add --detach "$RUNNER_TEMP/pages"
+          cd "$RUNNER_TEMP/pages"
+          git checkout --orphan gh-pages
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p maven
+          cp -R "$RUNNER_TEMP/maven-repo"/. maven/
+          cat > index.html <<'HTML'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>forks-vertx5-android Maven repository</title>
+          <h1>forks-vertx5-android Maven repository</h1>
+          <p>Use <code>https://doctorpangloss.github.io/forks-vertx5-android/maven</code> as a Maven repository.</p>
+          HTML
+          touch .nojekyll
+          git add .
+          if git diff --cached --quiet; then
+            echo "Maven repository is already current"
+          else
+            git commit -m "Publish Android Maven artifacts"
+            git push --force origin gh-pages
+          fi
